@@ -29,47 +29,35 @@ public class CategoryController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Category> getById(@PathVariable("id") int id){
-        Category category = categoryService.getById(id);
-        if (category != null){
-            return new ResponseEntity<Category>(category, HttpStatus.OK);
-        }else {
-            return new ResponseEntity<Category>(category, HttpStatus.NOT_FOUND);
-        }
+    public Category getById(@PathVariable("id") int id){
+        return categoryService.getById(id);
     }
 
     @PostMapping("/create")
     @ResponseStatus(HttpStatus.CREATED)
     public Category create(@RequestBody CategoryDto request){
-        Category categoryCreate = new Category(0, request.getName());
+        Category categoryCreate = new Category(request.getId(), request.getName());
         return categoryService.create(categoryCreate);
     }
 
     @PutMapping("/update")
     public Category update(@RequestBody Category category){
-        Category categoryUpdete = categoryService.update(category);
-        return categoryUpdete;
+        return categoryService.update(category);
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<Boolean> deleteById(@PathVariable("id") int id){
-        boolean isDelete = categoryService.deleteById(id);
-        if (isDelete){
-            return new ResponseEntity<Boolean>(isDelete, HttpStatus.NON_AUTHORITATIVE_INFORMATION);
-        } else {
-            return new ResponseEntity<Boolean>(isDelete, HttpStatus.NOT_FOUND);
-        }
+    @ResponseStatus(HttpStatus.NON_AUTHORITATIVE_INFORMATION)
+    public boolean deleteById(@PathVariable("id") int id){
+        return categoryService.deleteById(id);
     }
 
     @PutMapping("/add")
     public Category addDishCategory(@RequestParam int categoryId) {
-        Category category = categoryService.addDishCategory(categoryId);
-        return category;
+        return categoryService.addDishCategory(categoryId);
     }
 
     @GetMapping("/key")
     public List<Category> getkeywords() {
-        List<Category> keyList = categoryService.getkeywords();
-        return keyList;
+        return categoryService.getKeywords();
     }
 }

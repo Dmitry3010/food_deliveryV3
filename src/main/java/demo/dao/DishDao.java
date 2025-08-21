@@ -4,6 +4,7 @@ import demo.model.Category;
 import demo.model.Dish;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface DishDao {
 
@@ -11,7 +12,7 @@ public interface DishDao {
 
     Dish create(Dish dish);
 
-    Dish findById(int id);//рабоает
+    Optional<Dish> findById(int id);//рабоает
 
     Dish update(Dish dish);
 

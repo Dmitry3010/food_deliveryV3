@@ -2,7 +2,7 @@ package demo.dto;
 
 public class DishDto {
 
-    int idCategory;
+    private int idCategory;
 
     public DishDto(int idCategory) {
         this.idCategory = idCategory;

@@ -2,7 +2,7 @@ package demo.dto;
 
 public class CategoryIdDto {
 
-    int categoryId;
+    private int categoryId;
 
     public CategoryIdDto(int categoryId) {
         this.categoryId = categoryId;

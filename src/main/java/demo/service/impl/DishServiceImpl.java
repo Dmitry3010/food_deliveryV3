@@ -2,6 +2,7 @@ package demo.service.impl;
 
 import demo.dao.DishDao;
 import demo.dto.CategoryDishFilter;
+import demo.exception.*;
 import demo.model.Category;
 import demo.model.Dish;
 import demo.service.CategoryService;
@@ -9,6 +10,7 @@ import demo.service.DishService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class DishServiceImpl implements DishService {
@@ -23,32 +25,30 @@ public class DishServiceImpl implements DishService {
 
     @Override
     public List<Dish> getAll() {
-        List<Dish> dishList = dishDao.findAll();
-       return dishList;
+        return dishDao.findAll();
     }
 
     @Override
-    public Dish getById(int id) { //получить блюдо (получаем по ID выводим ID, название, описание, стоимость)
-        Dish dish = dishDao.findById(id);
-        return dish;
+    public Dish getById(int id) {
+            return dishDao.findById(id)
+                    .orElseThrow(() -> new NotFoundExceptionDish());
     }
 
-    @Override//создать блюдо присвоив категорию (должна быть валидация на логичность категории, при назначении неверной категории выводим ошибку (ексепшен))
+    @Override
     public Dish create(Dish dish) {
         String dishName = dish.getName().trim().toLowerCase();
         List<Dish> dishList = dishDao.findAll();
-        for (Dish currentDish : dishList){
-            String currentDishName = currentDish.getName().toLowerCase();
-            if (currentDishName.equals(dishName)){
-                throw new IllegalArgumentException("Блюдо " + dish.getName() + " уже существует!");
-            }
+        Optional<Dish> dishOpt = dishList.stream()
+                .filter(dishItem -> dishItem.getName().toLowerCase().equals(dishName))
+                .findFirst();
+        if (dishOpt.isPresent()){
+            throw new NotFoundExceptionDishExists();
         }
-        // проверка на правильность категории
         int idCategory = dish.getIdCategory();
         Category currentCategory = categoryService.getById(idCategory);
-        CategoryDishFilter filter = categoryService.getkeywordsById(idCategory);
+        CategoryDishFilter filter = categoryService.getKeywordsById(idCategory);
         if (!dishName.contains(filter.getDishName().toLowerCase())){
-            throw new IllegalArgumentException("Блюдо " + dish.getName() + " не соответствует категории!");
+            throw new NotFoundExceptionDishMatchCategory();
         }
         Dish dishCreate = dishDao.create(dish);
         List<Dish> categoryDishList = currentCategory.getDishList();
@@ -58,41 +58,42 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
-    public Dish update(Dish dish) { //обновить блюдо (сменить категорию)
+    public Dish update(Dish dish) {
         int dishId = dish.getId();
-        Dish currentDish = dishDao.findById(dishId);
-        String currentDishName = currentDish.getName().toLowerCase();
+        String name = dishDao.findById(dishId)
+                .map(Dish::getName)
+                .orElseThrow(() -> new NotFoundExceptionDish());
+        String currentDishName = name.toLowerCase();
         int dishCategoryId = dish.getIdCategory();
         Category dishCategory = categoryService.getById(dishCategoryId);
         String dishCategoryName = dishCategory.getName().toLowerCase();
-        CategoryDishFilter filter = categoryService.getkeywordsById(dishCategoryId);
-        if (dishCategoryName.contains(filter.getCategoryName()) && currentDishName.contains(filter.getDishName())){
+        CategoryDishFilter filter = categoryService.getKeywordsById(dishCategoryId);
+        if (dishCategoryName.contains(filter.getCategoryName().toLowerCase())){
             Dish dishUpdate = dishDao.update(dish);
             return dishUpdate;
         }
-        throw new IllegalArgumentException("Блюдо " + currentDishName + " не подходит к категории");
+        throw new NotFoundExceptionMismatch();
     }
 
     @Override
     public boolean deleteById(int id) {
-        Dish deleteDish = dishDao.findById(id);
-        int deleteDishId = deleteDish.getId();
-        dishDao.deleteById(deleteDishId);
-        return true;
+        Dish dish = dishDao.findById(id)
+                .orElseThrow(() -> new NotFoundExceptionDish());
+        return dishDao.deleteById(dish.getId());
     }
 
     @Override
     public void deleteByCategoryId(int id) {
-        Dish deleteDish = dishDao.findById(id);
-        int deleteDishCategoryId = deleteDish.getIdCategory();
-        dishDao.deleteByCategoryId(deleteDishCategoryId);
+        Dish dish = dishDao.findById(id)
+                .orElseThrow(() -> new NotFoundExceptionDish());
+        dishDao.deleteByCategoryId(dish.getIdCategory());
     }
 
     @Override
     public List<Dish> getByCategoryId(int categoryId) {
         List<Dish> dishCategoryList = dishDao.findByCategoryId(categoryId);
         if (dishCategoryList != null && dishCategoryList.isEmpty()) {
-            throw new IllegalStateException("Нет подходящих блюд!");
+            throw new NotFoundException();
         }
         return dishCategoryList;
     }

@@ -4,6 +4,7 @@ import demo.dto.CategoryDishFilter;
 import demo.model.Category;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface CategoryService {
 
@@ -19,7 +20,7 @@ public interface CategoryService {
 
     Category addDishCategory(int categoryId);
 
-    List<Category> getkeywords();
+    List<Category> getKeywords();
 
-    CategoryDishFilter getkeywordsById(int categoryId);
+    CategoryDishFilter getKeywordsById(int categoryId);
 }

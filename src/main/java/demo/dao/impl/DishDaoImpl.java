@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class DishDaoImpl implements DishDao {
@@ -31,16 +32,10 @@ public class DishDaoImpl implements DishDao {
     }
 
     @Override
-    public Dish findById(int id) {
-        if (dishList != null && dishList.isEmpty()) {
-            throw new IllegalStateException("Список блюд пуст!");
-        }
-            for (Dish dish : dishList) {
-                if (dish.getId() == id) {
-                    return dish;
-                }
-            }
-        throw new IllegalArgumentException("Блюдо c ID " + id + " не нашлось в списке!");
+    public Optional<Dish> findById(int id) {
+        return dishList.stream()
+                .filter(dish -> dish.getId() == id)
+                .findFirst();
     }
 
     @Override
@@ -54,52 +49,30 @@ public class DishDaoImpl implements DishDao {
     public Dish update(Dish dish) {
         int dishId = dish.getId();
         int dishCategoryId = dish.getIdCategory();
-        for (Dish currentDish : dishList){
-            int currentDishId = currentDish.getId();
-            if (dishId == currentDishId){
-                currentDish.setIdCategory(dishCategoryId);
-                currentDish.setName(dish.getName());
-            }
-        }
+        dishList.stream()
+                .filter(dishItem -> dishItem.getId() == dishId)
+                .forEach(dishItem -> {
+                    dishItem.setIdCategory(dishCategoryId);
+                    dishItem.setName(dish.getName());
+                });
         return dish;
     }
 
     @Override
     public boolean deleteById(int id) {
-        List<Dish> deleteDish = new ArrayList<>();
-        for (Dish dish : dishList) {
-            if (id == dish.getId()) {
-                deleteDish.add(dish);
-            }
-        }
-        dishList.removeAll(deleteDish);
-        return true;
+        return dishList.removeIf(dish -> dish.getId() == id);
     }
 
     @Override
     public void deleteByCategoryId(int id) {
-        List<Dish> deleteDishList = new ArrayList<>();
-        for (Dish dish : dishList) {
-            if (id == dish.getIdCategory()) {
-                deleteDishList.add(dish);
-            }
-        }
-        dishList.removeAll(deleteDishList);
+        dishList.removeIf(dish -> dish.getIdCategory() == id);
     }
 
     @Override
     public List<Dish> findByCategoryId(int categoryId) {
-        if (dishList != null && dishList.isEmpty()) {
-            throw new IllegalStateException("Список блюд пуст!");
-        }
-        List<Dish> dishCategoryIdList = new ArrayList<>();
-        for (Dish dish : dishList){
-            int dishIdCategory = dish.getIdCategory();
-            if (dishIdCategory == categoryId){
-                dishCategoryIdList.add(dish);
-            }
-        }
-        return dishCategoryIdList;
+        return dishList.stream()
+                .filter(dish -> dish.getIdCategory() == categoryId)
+                .toList();
     }
 }
 

@@ -22,20 +22,14 @@ public class DishController {
         this.dishService = dishService;
     }
 
-    @GetMapping("/all")//работает
+    @GetMapping("/all")
     public List<Dish> getAll() {
-        List<Dish> dishList = dishService.getAll();
-        return dishList;
+        return dishService.getAll();
     }
 
-    @GetMapping("/{id}")//работает
-    public ResponseEntity<Dish> getById(@PathVariable("id") int id) {
-        Dish dish = dishService.getById(id);
-        if (dish != null){
-            return new ResponseEntity<Dish>(dish, HttpStatus.OK);
-        } else {
-            return new ResponseEntity<Dish>(dish, HttpStatus.NOT_FOUND);
-        }
+    @GetMapping("/{id}")
+    public Dish getById(@PathVariable("id") int id) {
+        return dishService.getById(id);
     }
 
     @PostMapping("/create")
@@ -46,28 +40,23 @@ public class DishController {
 
     @PutMapping("/update")
     public Dish update(@RequestBody Dish dish) {
-        Dish dishUpdate = dishService.update(dish);
-        return dishUpdate;
+        return dishService.update(dish);
     }
 
-    @DeleteMapping("/delete/{id}")//не работает
-    public ResponseEntity<Boolean> deleteById(@PathVariable("id") int id) {
-        boolean isDelete = dishService.deleteById(id);
-        if (isDelete){
-            return new ResponseEntity<Boolean>(isDelete, HttpStatus.NON_AUTHORITATIVE_INFORMATION);
-        }else {
-            return new ResponseEntity<Boolean>(isDelete, HttpStatus.NOT_FOUND);
-        }
+    @DeleteMapping("/delete/{id}")
+    @ResponseStatus(HttpStatus.NON_AUTHORITATIVE_INFORMATION)
+    public boolean deleteById(@PathVariable("id") int id) {
+        return dishService.deleteById(id);
     }
 
     @DeleteMapping("/delete/categoryId/{id}")
+    @ResponseStatus(HttpStatus.NON_AUTHORITATIVE_INFORMATION)
     public void deleteByCategoryId(@PathVariable("id") int id) {
         dishService.deleteByCategoryId(id);
     }
 
     @GetMapping("/categoryId/{categoryId}")
     public List<Dish> getByCategoryId(@PathVariable("categoryId") int categoryId) {
-        List<Dish> dishList = dishService.getByCategoryId(categoryId);
-        return dishList;
+        return dishService.getByCategoryId(categoryId);
     }
 }

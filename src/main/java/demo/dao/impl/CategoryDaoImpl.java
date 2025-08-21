@@ -3,12 +3,15 @@ package demo.dao.impl;
 import demo.dao.CategoryDao;
 import demo.dao.DishDao;
 import demo.dto.CategoryDishFilter;
+import demo.exception.NotFoundException;
+import demo.exception.NotFoundExceptionCategory;
 import demo.model.Category;
 import demo.model.Dish;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class CategoryDaoImpl implements CategoryDao {
@@ -39,108 +42,95 @@ public class CategoryDaoImpl implements CategoryDao {
         create(new Category(0, "Burger", burgerList));
         create(new Category(0, "Salad", saladList));
 
-
         Category validateBurger = new Category(1,"Burger");
         Category validateSalad = new Category(2, "Salad");
-        //Category validateSale = new Category(3, "Burger");
+
         keywordList.add(validateBurger);
         keywordList.add(validateSalad);
-        //keywordList.add(validateSale);
     }
 
     @Override
-    public List<Category> findkeywords() {
+    public List<Category> findKeywords() {
         return keywordList;
     }
 
     @Override
-    public CategoryDishFilter findkeywordsById(int categoryId) {
-            for (Category category : categoryList){
-                int categoryValidateId = category.getId();
-                if (categoryValidateId == categoryId){
+    public Optional <CategoryDishFilter> findKeywordsById(int categoryId) {
+        return categoryList.stream()
+                .filter(category -> category.getId() == categoryId)
+                .findFirst()
+                .map(category -> {
                     CategoryDishFilter categoryDishFilter = new CategoryDishFilter();
                     categoryDishFilter.setCategoryName(category.getName());
                     categoryDishFilter.setDishName(category.getName());
                     return categoryDishFilter;
-                }
-            }
-        throw new IllegalStateException("Список пуст!");
+                });
     }
 
     @Override
     public List<Category> findAll() {
-        if(categoryList != null && categoryList.isEmpty()) {
+        if (categoryList != null && categoryList.isEmpty()) {
             throw new IllegalStateException("Список категорий пуст!");
         }
         return categoryList;
     }
 
     @Override
-    public Category findById(int id) {
-        if(categoryList != null && categoryList.isEmpty()) {
-            throw new IllegalStateException("Список категорий пуст!");
+    public Optional<Category> findById(int id) {
+        if (categoryList != null && categoryList.isEmpty()) {
+            throw new NotFoundException();
         }
-        for (Category category : categoryList){
-            if (category.getId() == id){
-                return category;
-            }
-        }
-        throw new IllegalArgumentException("Категория c ID " + id + " не нашлась в списке!");
+        return categoryList.stream()
+                .filter(category -> category.getId() == id)
+                .findFirst();
     }
 
     @Override
     public Category create(Category category) {
         category.setId(idCatgegory++);
         categoryList.add(category);
-//        List<Dish> createCategoryDishList = category.getDishList();
-//        for (Dish createDish : createCategoryDishList){
-//            dishDao.create(createDish);
-//        }
         return category;
     }
 
 
     @Override
-    public Category update(Category category) { //изменение списка блюд в категории
+    public Category update(Category category) {
         int categoryId = category.getId();
         List<Dish> currentCategoryDishList = new ArrayList<>();
-        for (Category currentCategory : categoryList){
-            int currentCategoryId = currentCategory.getId();
-            if (categoryId == currentCategoryId){
-                currentCategory.setName(category.getName());
-                List<Dish> dishList = category.getDishList();
-                currentCategoryDishList.addAll(dishList);
-                currentCategory.setDishList(currentCategoryDishList);
-            }
-        }
+        categoryList.stream()
+                .filter(currentCategory -> currentCategory.getId() == categoryId)
+                .forEach(currentCategory -> {
+                            currentCategory.setName(category.getName());
+                            List<Dish> dishList = category.getDishList();
+                            currentCategoryDishList.addAll(dishList);
+                            currentCategory.setDishList(currentCategoryDishList);
+                });
         return category;
     }
 
     @Override
     public boolean deleteById(int id) {
-        Category categoryToDelete = null;
-        for (Category category : categoryList){
-            int categoryId = category.getId();
-            if (id == categoryId){
-                categoryToDelete = category;
-                dishDao.deleteByCategoryId(categoryId);
-            }
-        }
-        categoryList.remove(categoryToDelete);
-        return true;
+       return categoryList.stream()
+                .filter(category -> category.getId() == id)
+                .findFirst()
+                .map(category -> {
+                    dishDao.deleteByCategoryId(id);
+                    return categoryList.remove(category);
+                })
+               .orElse(false);
     }
 
     @Override
     public Category addDishCategory(int categoryId) {
-        for (Category currentCategory : categoryList){
-            int idCategory = currentCategory.getId();
-            if (categoryId == idCategory){
-                List<Dish> categoryDishList = currentCategory.getDishList();
-                List<Dish> categoryIdDishList = dishDao.findByCategoryId(categoryId);
-                categoryDishList.addAll(categoryIdDishList);
-                return currentCategory;
-            }
-        }
-        throw new IllegalArgumentException("Категория c ID " + categoryId + " не нашлась в списке!");
+       return categoryList.stream()
+                .filter(currentCategory -> currentCategory.getId() == categoryId)
+                .findFirst()
+                .map(category -> {
+                    List<Dish> categoryDishList = category.getDishList();
+                    List<Dish> categoryIdDishList = dishDao.findByCategoryId(categoryId);
+                    categoryDishList.addAll(categoryIdDishList);
+                    return category;
+                })
+                .orElseThrow(() -> new NotFoundException());
     }
 }

@@ -2,12 +2,14 @@ package demo.service.impl;
 
 import demo.dao.CategoryDao;
 import demo.dto.CategoryDishFilter;
+import demo.exception.*;
 import demo.model.Category;
 import demo.model.Dish;
 import demo.service.CategoryService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class CategoryServiceImpl implements CategoryService {
@@ -25,49 +27,43 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public CategoryDishFilter getkeywordsById(int categoryId) {
-        return categoryDao.findkeywordsById(categoryId);
+    public CategoryDishFilter getKeywordsById(int categoryId) {
+        return categoryDao.findKeywordsById(categoryId)
+                .orElseThrow(() -> new NotFoundException());
     }
 
     @Override
     public Category getById(int id) {
-        Category category = categoryDao.findById(id);
-        return category;
+        return categoryDao.findById(id)
+                .orElseThrow(() -> new NotFoundExceptionCategory());
     }
 
     @Override
     public Category create(Category category) {
         String categoryName = category.getName().toLowerCase();
         List<Category> currentCategoryList = categoryDao.findAll();
-        for (Category currentCategory : currentCategoryList) {
-            String currentCategoryName = currentCategory.getName();
-            if (currentCategoryName.equals(categoryName)) { //проверка есть ли уже такая категоря
-                throw new IllegalArgumentException("Категория " + category.getName() + " уже существует!");
-            }
+        Optional<Category> validName = currentCategoryList.stream()
+                .filter(currentCategory -> currentCategory.getName().equals(categoryName))
+                .findFirst();
+        if (validName.isPresent()){
+            throw new NotFoundExceptionCategoryExists();
         }
-//        List<Dish> categoryDishList = category.getDishList();
-//        for (Dish categoryDish : categoryDishList){
-//            String categoryDishName = categoryDish.getName().toLowerCase();
-//            if (!categoryDishName.contains(categoryName)){
-//                throw new IllegalArgumentException("Блюдо " + categoryDishName + " не соответствует категории!");
-//            }
-//        }
-        Category newCategory = categoryDao.create(category);
-        return newCategory;
+        return categoryDao.create(category);
     }
 
     @Override
-    public Category update(Category category) { //обновить категорию (изменить название категории, список блюд (например убрать лишнее блюдо либо добавить))
+    public Category update(Category category) {
         int categoryId = category.getId();
         String categoryName = category.getName().toLowerCase();
         List<Dish> categoryDishList = category.getDishList();
-        CategoryDishFilter filter = categoryDao.findkeywordsById(categoryId);
+        CategoryDishFilter filter = categoryDao.findKeywordsById(categoryId)
+                .orElseThrow(() -> new NotFoundException());
         if (filter.getCategoryName().equals(categoryName)) {
-            for (Dish categoryDish : categoryDishList) {
-                String categoryDishName = categoryDish.getName().toLowerCase();
-                if (!categoryDishName.contains(filter.getDishName())) {
-                    throw new IllegalArgumentException("Блюда не соответсвуют категории!");
-                }
+            Optional<Dish> filterCategoryDishList = categoryDishList.stream()
+                    .filter(categoryDish -> !categoryDish.getName().toLowerCase().contains(filter.getDishName()))
+                    .findFirst();
+            if (filterCategoryDishList.isPresent()){
+                throw new NotFoundExceptionMismatch();
             }
         }
         return categoryDao.update(category);
@@ -75,10 +71,10 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     public boolean deleteById(int id) {
-        Category deleteCategory = categoryDao.findById(id);
+        Category deleteCategory = categoryDao.findById(id)
+                .orElseThrow(() -> new NotFoundExceptionCategory());
         int deleteCategoryId = deleteCategory.getId();
-        categoryDao.deleteById(deleteCategoryId);
-        return true;
+        return categoryDao.deleteById(deleteCategoryId);
     }
 
     @Override
@@ -87,8 +83,8 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public List<Category> getkeywords() {
-        List<Category> keyList = categoryDao.findkeywords();
-        return keyList;
+    public List<Category> getKeywords() {
+        List<Category> keyList = categoryDao.findKeywords();
+        return categoryDao.findKeywords();
     }
 }

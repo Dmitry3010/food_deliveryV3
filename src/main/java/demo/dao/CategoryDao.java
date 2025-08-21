@@ -4,13 +4,14 @@ import demo.dto.CategoryDishFilter;
 import demo.model.Category;
 
 import java.util.List;
+import java.util.Optional;
 
 
 public interface CategoryDao {
 
     List<Category> findAll();
 
-    Category findById(int id);//в сервисе сделать: если данные не найдем отдаем ошибку not found Exception 404 ошибка
+    Optional<Category> findById(int id);//в сервисе сделать: если данные не найдем отдаем ошибку not found Exception 404 ошибка
 
     Category update(Category category);
 
@@ -20,9 +21,9 @@ public interface CategoryDao {
 
     Category addDishCategory(int categoryId);
 
-    List<Category> findkeywords();
+    List<Category> findKeywords();
 
-    CategoryDishFilter findkeywordsById(int categoryId);
+    Optional<CategoryDishFilter> findKeywordsById(int categoryId);
 }
 
 /**
