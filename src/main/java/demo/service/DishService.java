@@ -4,6 +4,7 @@ import demo.model.Category;
 import demo.model.Dish;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface DishService {
 
@@ -15,5 +16,9 @@ public interface DishService {
 
     Dish update(Dish dish);
 
-    void deleteById(int id);
+    boolean deleteById(int id);
+
+    void deleteByCategoryId(int id);
+
+    List<Dish> getByCategoryId(int categoryId);
 }

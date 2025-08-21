@@ -1,9 +1,13 @@
 package demo.controller;
 
 
+import demo.dto.CategoryDto;
+import demo.dto.DishDto;
 import demo.model.Category;
 import demo.model.Dish;
 import demo.service.DishService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,32 +22,41 @@ public class DishController {
         this.dishService = dishService;
     }
 
-    @GetMapping("/all")//работает
+    @GetMapping("/all")
     public List<Dish> getAll() {
-        List<Dish> dishList = dishService.getAll();
-        return dishList;
+        return dishService.getAll();
+    }
+
+    @GetMapping("/{id}")
+    public Dish getById(@PathVariable("id") int id) {
+        return dishService.getById(id);
     }
 
     @PostMapping("/create")
-    public Dish create(@RequestBody Dish dish) {
+    public ResponseEntity<Dish> create(@RequestBody Dish dish) {
         Dish dishCreate = dishService.create(dish);
-        return dishCreate;
-    }
-
-    @GetMapping("/{id}")//работает
-    public Dish getById(@PathVariable("id") int id) {
-        Dish dish = dishService.getById(id);
-        return dish;
+        return new ResponseEntity<Dish>(dishCreate, HttpStatus.CREATED);
     }
 
     @PutMapping("/update")
     public Dish update(@RequestBody Dish dish) {
-        Dish dishUpdate = dishService.update(dish);
-        return dishUpdate;
+        return dishService.update(dish);
     }
 
-    @DeleteMapping("/delete/{id}")//не работает
-    public void deleteById(@PathVariable("id") int id) {
-        dishService.deleteById(id);
+    @DeleteMapping("/delete/{id}")
+    @ResponseStatus(HttpStatus.NON_AUTHORITATIVE_INFORMATION)
+    public boolean deleteById(@PathVariable("id") int id) {
+        return dishService.deleteById(id);
+    }
+
+    @DeleteMapping("/delete/categoryId/{id}")
+    @ResponseStatus(HttpStatus.NON_AUTHORITATIVE_INFORMATION)
+    public void deleteByCategoryId(@PathVariable("id") int id) {
+        dishService.deleteByCategoryId(id);
+    }
+
+    @GetMapping("/categoryId/{categoryId}")
+    public List<Dish> getByCategoryId(@PathVariable("categoryId") int categoryId) {
+        return dishService.getByCategoryId(categoryId);
     }
 }

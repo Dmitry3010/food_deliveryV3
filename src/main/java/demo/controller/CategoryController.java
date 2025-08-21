@@ -1,7 +1,12 @@
 package demo.controller;
 
+import demo.dao.DishDao;
+import demo.dto.CategoryDto;
+import demo.dto.CategoryIdDto;
 import demo.model.Category;
 import demo.service.CategoryService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -25,24 +30,34 @@ public class CategoryController {
 
     @GetMapping("/{id}")
     public Category getById(@PathVariable("id") int id){
-        Category category = categoryService.getById(id);
-        return category;
+        return categoryService.getById(id);
+    }
+
+    @PostMapping("/create")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Category create(@RequestBody CategoryDto request){
+        Category categoryCreate = new Category(request.getId(), request.getName());
+        return categoryService.create(categoryCreate);
     }
 
     @PutMapping("/update")
     public Category update(@RequestBody Category category){
-        Category categoryUpdete = categoryService.update(category);
-        return categoryUpdete;
-    }
-
-    @PostMapping("/create")
-    public Category create(@RequestBody Category category){
-        Category categoryCreate = categoryService.create(category);
-        return categoryCreate;
+        return categoryService.update(category);
     }
 
     @DeleteMapping("/delete/{id}")
-    public void deleteById(@PathVariable("id") int id){
-        categoryService.deleteById(id);
+    @ResponseStatus(HttpStatus.NON_AUTHORITATIVE_INFORMATION)
+    public boolean deleteById(@PathVariable("id") int id){
+        return categoryService.deleteById(id);
+    }
+
+    @PutMapping("/add")
+    public Category addDishCategory(@RequestParam int categoryId) {
+        return categoryService.addDishCategory(categoryId);
+    }
+
+    @GetMapping("/key")
+    public List<Category> getkeywords() {
+        return categoryService.getKeywords();
     }
 }
